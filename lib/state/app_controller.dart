@@ -122,23 +122,29 @@ class AppController extends ChangeNotifier {
 
   void _attachStreams() {
     _smsSub?.cancel();
-    _smsSub = smsBridge.liveSmsStream().listen((sms) async {
-      if (!autoListenSms) return;
-      final res = await ingestRawMessages([sms]);
-      if (res.importedCount > 0) {
-        lastBannerMessage = 'Detected new SMS transaction';
-        notifyListeners();
-      }
-    });
+    _smsSub = smsBridge.liveSmsStream().listen(
+      (sms) async {
+        if (!autoListenSms) return;
+        final res = await ingestRawMessages([sms]);
+        if (res.importedCount > 0) {
+          lastBannerMessage = 'Detected new SMS transaction';
+          notifyListeners();
+        }
+      },
+      onError: (_) {},
+    );
 
     _deepLinkSub?.cancel();
-    _deepLinkSub = smsBridge.deepLinkSmsStream().listen((sms) async {
-      final res = await ingestRawMessages([sms]);
-      if (res.importedCount > 0) {
-        lastBannerMessage = 'Imported transaction via Shortcut link';
-        notifyListeners();
-      }
-    });
+    _deepLinkSub = smsBridge.deepLinkSmsStream().listen(
+      (sms) async {
+        final res = await ingestRawMessages([sms]);
+        if (res.importedCount > 0) {
+          lastBannerMessage = 'Imported transaction via Shortcut link';
+          notifyListeners();
+        }
+      },
+      onError: (_) {},
+    );
   }
 
   void clearBanner() {
