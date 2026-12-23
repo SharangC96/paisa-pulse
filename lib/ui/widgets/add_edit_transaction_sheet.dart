@@ -87,6 +87,7 @@ class _AddEditTransactionSheetState extends State<_AddEditTransactionSheet> {
       timestamp: _timestamp,
       source: TransactionSource.manual,
       customRules: widget.controller.merchantRules,
+      useMlFallback: widget.controller.useMlClassifier,
     );
     if (tagging.category != _category &&
         tagging.category != ExpenseCategory.uncategorized) {

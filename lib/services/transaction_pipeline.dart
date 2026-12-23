@@ -28,6 +28,7 @@ class TransactionPipeline {
     required List<UserAccount> userAccounts,
     required List<MerchantRule> customRules,
     required Set<String> existingFingerprints,
+    bool useMlFallback = true,
   }) {
     final seenInBatch = <String>{};
     final items = <ImportPreviewItem>[];
@@ -49,6 +50,7 @@ class TransactionPipeline {
         parsed: parsed,
         userAccounts: userAccounts,
         customRules: customRules,
+        useMlFallback: useMlFallback,
       );
       createdTransactions.add(txn);
       items.add(
@@ -94,6 +96,7 @@ class TransactionPipeline {
     String? accountLast4,
     List<String> extraTags = const [],
     String? id,
+    bool useMlFallback = true,
   }) {
     final tagging = tagger.tag(
       merchant: merchant,
@@ -105,6 +108,7 @@ class TransactionPipeline {
       suggestedCategory: selectedCategory,
       baseTags: extraTags,
       customRules: customRules,
+      useMlFallback: useMlFallback,
     );
 
     return ExpenseTransaction(
@@ -131,6 +135,7 @@ class TransactionPipeline {
     required ParsedSmsResult parsed,
     required List<UserAccount> userAccounts,
     required List<MerchantRule> customRules,
+    bool useMlFallback = true,
   }) {
     final decision = detector.classifyParsed(
       parsed,
@@ -148,12 +153,17 @@ class TransactionPipeline {
       suggestedCategory: decision.suggestedCategory,
       baseTags: decision.extraTags,
       customRules: customRules,
+      useMlFallback: useMlFallback,
     );
 
     final finalKind = tagging.kindOverride ?? decision.kind;
-    final reason = tagging.matchedRuleLabel != null
-        ? 'Matched your rule "${tagging.matchedRuleLabel}"'
-        : decision.reason;
+    final reason = tagging.matchedRuleLabel ?? decision.reason;
+    final confidence = tagging.classifierId == 'learned_rules'
+        ? 1.0
+        : (tagging.classifierId != null &&
+                tagging.classifierId != 'rule_taxonomy'
+            ? tagging.confidence
+            : decision.confidence);
 
     return ExpenseTransaction(
       id: uuid.v4(),
@@ -175,8 +185,7 @@ class TransactionPipeline {
       smsSender: parsed.raw.sender,
       fingerprint: parsed.fingerprint,
       classificationReason: reason,
-      classificationConfidence:
-          tagging.matchedRuleLabel != null ? 1.0 : decision.confidence,
+      classificationConfidence: confidence,
     );
   }
 }

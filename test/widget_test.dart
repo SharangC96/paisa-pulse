@@ -7,6 +7,7 @@ import 'package:paisa_pulse/models/raw_sms.dart';
 import 'package:paisa_pulse/models/transaction.dart';
 import 'package:paisa_pulse/models/user_account.dart';
 import 'package:paisa_pulse/services/sms_bridge.dart';
+import 'package:paisa_pulse/services/transaction_pipeline.dart';
 import 'package:paisa_pulse/state/app_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -50,6 +51,7 @@ void main() {
     final controller = AppController(
       db: _FakeDatabaseHelper(),
       smsBridge: _FakeSmsBridge(),
+      pipeline: const TransactionPipeline(),
     );
     addTearDown(controller.dispose);
 

@@ -323,6 +323,74 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 18),
 
+        // Pluggable Smart Classifier Chain
+        Text(
+          'Smart Classifier Engine',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Card(
+          child: Column(
+            children: [
+              SwitchListTile.adaptive(
+                secondary: const Icon(
+                  Icons.psychology_rounded,
+                  color: AppTheme.investmentBlue,
+                ),
+                title: const Text('On-Device ML Fallback'),
+                subtitle: const Text(
+                  'Classifies unseen merchants locally when rules abstain',
+                  style: TextStyle(fontSize: 12),
+                ),
+                value: controller.useMlClassifier,
+                onChanged: controller.setUseMlClassifier,
+              ),
+              const Divider(height: 1),
+              for (var i = 0; i < controller.activeClassifiers.length; i++) ...[
+                ListTile(
+                  dense: true,
+                  leading: CircleAvatar(
+                    radius: 12,
+                    backgroundColor:
+                        AppTheme.seedEmerald.withValues(alpha: 0.14),
+                    child: Text(
+                      '${i + 1}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.seedEmerald,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    controller.activeClassifiers[i].displayName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                  subtitle: Text(
+                    controller.activeClassifiers[i].details ??
+                        'v${controller.activeClassifiers[i].version}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  trailing: Text(
+                    'v${controller.activeClassifiers[i].version}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                if (i < controller.activeClassifiers.length - 1)
+                  const Divider(height: 1),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+
         // My Own Accounts (used for smart self-transfer detection)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

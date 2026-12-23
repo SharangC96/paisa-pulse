@@ -1,0 +1,541 @@
+merchant,vpa,channel,category
+Swiggy Bangalore,swiggy@okaxis,upi,food
+Zomato Online Order,zomato@paytm,upi,food
+Swiggy Food Delivery,swiggyupi@axb,upi,food
+Zomato Dining Out,zomatodining@okhdfcbank,upi,food
+Starbucks India BLR,starbucks@icici,credit_card,food
+Third Wave Coffee Roasters,thirdwave@okicici,upi,food
+Blue Tokai Coffee Indiranagar,bluetokai@ybl,upi,food
+Araku Coffee Bangalore,,credit_card,food
+Subko Coffee Roasters MUM,,credit_card,food
+Mavalli Tiffin Room MTR,mtrfoods@okaxis,upi,food
+Vidyarthi Bhavan,,upi,food
+Rameshwaram Cafe Indiranagar,rameshwaram@paytm,upi,food
+Udupi Upahar Darshini,udupiupahar@ybl,upi,food
+Truffles Koramangala,,credit_card,food
+Toit Brewpub,,credit_card,food
+Social Church Street,,credit_card,food
+Brik Oven Pizza,,credit_card,food
+Dominos Pizza Online,dominos@okhdfcbank,upi,food
+Pizza Hut Delivery,,credit_card,food
+McDonalds India,,debit_card,food
+KFC Restaurant,,credit_card,food
+Burger King POS,,credit_card,food
+Subway Sandwich,,upi,food
+Haldirams Sweets & Snacks,,upi,food
+Bikanervala Restaurant,,credit_card,food
+Saravana Bhavan,,upi,food
+Chai Point HSR,chaipoint@paytm,upi,food
+Chaayos Cafe,,upi,food
+Behrouz Biryani,,upi,food
+EatClub Meals,eatclub@ybl,upi,food
+Box8 Desi Meals,,upi,food
+Faasos Wraps,,upi,food
+Meghana Foods Biryani,meghana@okaxis,upi,food
+Paradise Biryani HYD,,upi,food
+Karim Hotel Delhi,,upi,food
+Leopold Cafe Mumbai,,credit_card,food
+Theobroma Patisserie,,credit_card,food
+Glen's Bakehouse,,upi,food
+Magnolia Bakery India,,credit_card,food
+Corner House Ice Cream,,upi,food
+Naturals Ice Cream,naturals@ybl,upi,food
+Baskin Robbins,,upi,food
+Barbeque Nation Hospitality,,credit_card,food
+Chili's Grill & Bar,,credit_card,food
+Taco Bell India,,credit_card,food
+EatFit Healthy Bowls,,upi,food
+FreshMenu Kitchen,,upi,food
+Keventers Milkshakes,,upi,food
+Tea Villa Cafe,,upi,food
+Punjabi Tadka Dhaba,punjabitadka@paytm,upi,food
+Madras Cafe Matunga,,upi,food
+Darbar Family Restaurant,,upi,food
+Bistro Bakehouse,,debit_card,food
+Sagar Ratna,,credit_card,food
+WOW Momo Foods,wowmomo@okaxis,upi,food
+Rebel Foods Kitchen,,upi,food
+Sweet Chariot Bakery,,upi,food
+A2B Adyar Ananda Bhavan,a2b@okicici,upi,food
+Paakashala Veg Restaurant,,upi,food
+Kesar Sweets and Chaat,,upi,food
+Shri Krishna Sweets,,upi,food
+Spice Kitchen Restro,,credit_card,food
+Tandoor Express,,upi,food
+Cafe Niloufer HYD,,upi,food
+Blinkit Commerce,blinkit@okhdfcbank,upi,groceries
+Zepto Instant Delivery,zepto@ybl,upi,groceries
+Swiggy Instamart,instamart@okaxis,upi,groceries
+BigBasket Innovative Retail,bigbasket@okicici,upi,groceries
+BBNow Express Groceries,,upi,groceries
+DMart Avenue Supermarts,dmart@icici,debit_card,groceries
+Reliance Smart Bazaar,,credit_card,groceries
+JioMart Fresh,,upi,groceries
+Natures Basket Gourmet,,credit_card,groceries
+More Megastore Retail,,debit_card,groceries
+Star Bazaar Supermarket,,credit_card,groceries
+Spencers Retail Grocery,,debit_card,groceries
+Ratnadeep Supermarket HYD,,upi,groceries
+MK Retail Indiranagar,,upi,groceries
+Loyal World Market,,debit_card,groceries
+Country Delight Milk,countrydelight@paytm,upi,groceries
+MilkBasket Daily Delivery,,upi,groceries
+Licious Fresh Meat,licious@okhdfcbank,upi,groceries
+FreshToHome Seafood,,upi,groceries
+Organic Mandya Store,,upi,groceries
+Namdhari's Fresh,,credit_card,groceries
+Mother Dairy Booth,motherdairy@ybl,upi,groceries
+Amul Parlour Dairy,,upi,groceries
+Modern Bazaar Delhi,,credit_card,groceries
+Nilgiris Supermarket,,upi,groceries
+Vijetha Super Market,,upi,groceries
+Heritage Fresh Mart,,debit_card,groceries
+24Seven Convenience Store,,upi,groceries
+Shree Ganesh Kirana Store,ganeshkirana@paytm,upi,groceries
+Balaji Provision Store,balajiprovisions@ybl,upi,groceries
+Laxmi Super Mart,laxmimart@okaxis,upi,groceries
+Gupta General Store,guptageneral@paytm,upi,groceries
+Om Sai Vegetables & Fruits,omsaiveg@ybl,upi,groceries
+Kisan Fresh Sabzi Mandi,,upi,groceries
+Daily Needs Minimart,,upi,groceries
+Aashirvaad Kirana,,upi,groceries
+Apna Bazaar Coop,,debit_card,groceries
+Metro Cash & Carry,,credit_card,groceries
+KPN Fresh Produce,,upi,groceries
+Pluckk Fresh Fruits,,upi,groceries
+OTIPY Fresh Produce,,upi,groceries
+Big Bazar Grocery,,debit_card,groceries
+Sagar Dairy & Bakery,,upi,groceries
+Sai Baba Fruit Stall,,upi,groceries
+Sri Venkateshwara Provisions,,upi,groceries
+Haji Ali Juice & Dry Fruits,,upi,groceries
+Farm Direct Organic,,upi,groceries
+Uber India Systems,uber@paytm,upi,transport
+Ola Cabs ANI Tech,ola@okaxis,upi,transport
+Rapido Bike Taxi,rapido@ybl,upi,transport
+Namma Yatri Auto,nammayatri@okicici,upi,transport
+BluSmart Electric Cab,,upi,transport
+InDrive Ride Hailing,,upi,transport
+Meru Mobility Tech,,credit_card,transport
+Mega Cabs Airport,,credit_card,transport
+BMRCL Namma Metro,bmrcl@okhdfcbank,upi,transport
+DMRC Delhi Metro Card,dmrc@paytm,upi,transport
+Mumbai Metro One,,upi,transport
+IRCTC Rail Ticketing,irctc@okicici,upi,transport
+UTS Mobile Rail Ticket,,upi,transport
+ICICI FASTag Recharge,fastag@icici,upi,transport
+Paytm FASTag Toll,,upi,transport
+NHAI Highway Toll Plaza,,bank_transfer,transport
+HPCL Petrol Pump,hpcl@okaxis,credit_card,transport
+BPCL Fuel Station,bpcl@ybl,credit_card,transport
+IndianOil Retail Outlet,iocl@okicici,credit_card,transport
+Shell India Fuel Station,,credit_card,transport
+Nayara Energy Petrol,,debit_card,transport
+JioBP Mobility Fuel,,credit_card,transport
+Hindustan Petroleum Dealer,,credit_card,transport
+Bharat Petroleum Auto,,debit_card,transport
+Essar Oil Station,,debit_card,transport
+Yulu Electric Bike,yulu@paytm,upi,transport
+Bounce Bike Rental,,upi,transport
+Zoomcar India Self Drive,,credit_card,transport
+ParkPlus Smart Parking,,upi,transport
+Airport Valet Parking,,credit_card,transport
+City Mall Parking Fee,,upi,transport
+Vahan Car Wash & Detail,,upi,transport
+Tyre Empire Service,,credit_card,transport
+GoMechanic Car Service,,credit_card,transport
+Maruti Suzuki Workshop,,credit_card,transport
+Hyundai Service Center,,credit_card,transport
+Bosch Car Care Garage,,debit_card,transport
+BMTC Bus Pass,,upi,transport
+BEST Bus Ticket Mumbai,,upi,transport
+Shree Auto Rickshaw,,upi,transport
+Diesel Point Service Stn,,credit_card,transport
+Highway Service Station Fuel,,debit_card,transport
+HP Pay Fuel Wallet,,upi,transport
+Ather Grid EV Charging,,upi,transport
+Tata Power EZ Charge EV,,upi,transport
+Amazon Seller Services,amazon@apl,credit_card,shopping
+Amazon Pay Marketplace,,credit_card,shopping
+Flipkart Internet Pvt,flipkart@ybl,upi,shopping
+Myntra Designs Fashion,myntra@okaxis,credit_card,shopping
+AJIO Reliance Trends,,credit_card,shopping
+Nykaa E-Retail Beauty,nykaa@okhdfcbank,credit_card,shopping
+Meesho Fashnear Tech,,upi,shopping
+Tata CLiQ Luxury,,credit_card,shopping
+Decathlon Sports India,,credit_card,shopping
+Croma Infiniti Retail,,credit_card,shopping
+Reliance Digital Electronics,,credit_card,shopping
+Vijay Sales Appliances,,credit_card,shopping
+Apple India Store Online,,credit_card,shopping
+Imagine Apple Reseller,,credit_card,shopping
+Uniqlo India Retail,,credit_card,shopping
+Zara Inditex Fashion,,credit_card,shopping
+H&M Hennes & Mauritz,,credit_card,shopping
+Westside Trent Apparel,,credit_card,shopping
+Pantaloons Fashion ABFRL,,credit_card,shopping
+Shoppers Stop Dept Store,,credit_card,shopping
+IKEA India Furniture,,credit_card,shopping
+Pepperfry Home Decor,,credit_card,shopping
+Urban Ladder Furnishings,,credit_card,shopping
+Home Centre Lifestyle,,credit_card,shopping
+boAt Lifestyle Audio,,upi,shopping
+Noise Smartwatch Store,,upi,shopping
+Nike India Retail,,credit_card,shopping
+Adidas India Sports,,credit_card,shopping
+Puma Sports India,,credit_card,shopping
+FirstCry Baby Store,,upi,shopping
+Bewakoof Brands Apparel,,upi,shopping
+Snitch Menswear,,upi,shopping
+Limeroad Fashion,,upi,shopping
+Fabindia Ethnic Wear,,credit_card,shopping
+Marks & Spencer India,,credit_card,shopping
+Tanishq Jewellery Titan,,credit_card,shopping
+CaratLane Trading,,credit_card,shopping
+Giva Fine Silver,,upi,shopping
+Titan World Watches,,credit_card,shopping
+Wakefit Innovations Mattress,,credit_card,shopping
+Sleepyhead Home,,credit_card,shopping
+Miniso Lifestyle Gift,,upi,shopping
+Hamleys Toy Store,,credit_card,shopping
+Archies Gift Gallery,,upi,shopping
+Skechers Footwear,,credit_card,shopping
+Metro Shoes Retail,,debit_card,shopping
+Bata India Footwear,,debit_card,shopping
+Woodland Shoe Store,,credit_card,shopping
+BESCOM Electricity Bill,bescom@okhdfcbank,upi,bills
+Tata Power Distribution,tatapower@icici,upi,bills
+Adani Electricity Mumbai,,upi,bills
+MSEDCL Mahavitaran Power,,upi,bills
+BSES Rajdhani Power,,upi,bills
+TANGEDCO Electricity,,upi,bills
+TSSPDCL Power Utility,,upi,bills
+BWSSB Water Board Bill,,upi,bills
+Airtel Prepaid Recharge,airtel@okaxis,upi,bills
+Airtel Postpaid Mobile,airtelpostpaid@paytm,auto_debit,bills
+Bharti Airtel Fiber Broadband,,auto_debit,bills
+Jio Mobility Recharge,jio@ybl,upi,bills
+Reliance JioFiber Bill,,auto_debit,bills
+Vi Vodafone Idea Postpaid,,upi,bills
+BSNL Telecom Bill,,upi,bills
+ACT Fibernet Broadband,actfibernet@okicici,upi,bills
+Hathway Cable Internet,,upi,bills
+Excitel Broadband Plan,,upi,bills
+Indane LPG Gas Booking,indane@okaxis,upi,bills
+HP Gas Cylinder Refill,,upi,bills
+Bharat Gas LPG Agency,,upi,bills
+IGL Piped Natural Gas,,upi,bills
+MGL Mahanagar Gas Mumbai,,upi,bills
+Gail Gas Utility,,upi,bills
+Tata Play DTH Recharge,,upi,bills
+Dish TV India DTH,,upi,bills
+Airtel Digital TV,,upi,bills
+BBPS Bharat BillPay,bbps@okhdfcbank,upi,bills
+LIC of India Premium,licindia@okicici,auto_debit,bills
+HDFC Life Insurance,,auto_debit,bills
+ICICI Lombard Motor Insurance,,credit_card,bills
+Acko General Insurance,,credit_card,bills
+Digit Insurance Policy,,upi,bills
+Star Health Insurance,,credit_card,bills
+PolicyBazaar Renewal,,credit_card,bills
+Property Tax Municipal Corp,,net_banking,bills
+Electricity Utility Payment,,net_banking,bills
+Broadband Wifi Monthly Bill,,upi,bills
+Postpaid Mobile Bill AutoPay,,auto_debit,bills
+Cylinder Delivery Gas,,upi,bills
+Municipal Water Tax,,upi,bills
+Municipal Solid Waste Fee,,upi,bills
+Solar Rooftop Net Meter Bill,,upi,bills
+TATA AIG Health Policy,,credit_card,bills
+Bajaj Allianz Insurance,,auto_debit,bills
+Netflix Entertainment India,netflix@okaxis,auto_debit,subscriptions
+Spotify India AB,spotify@icici,auto_debit,subscriptions
+Amazon Prime Membership,,auto_debit,subscriptions
+YouTube Premium Google,youtubepremium@okhdfcbank,auto_debit,subscriptions
+Apple.com/Bill iCloud,,auto_debit,subscriptions
+Apple Music Subscription,,auto_debit,subscriptions
+Google One Cloud Storage,,auto_debit,subscriptions
+Google Workspace Monthly,,credit_card,subscriptions
+ChatGPT OpenAI Plus,,credit_card,subscriptions
+Anthropic Claude Pro,,credit_card,subscriptions
+Cursor AI Subscription,,credit_card,subscriptions
+JioHotstar Streaming,,auto_debit,subscriptions
+Disney Plus Hotstar,,auto_debit,subscriptions
+SonyLIV Premium Plan,,upi,subscriptions
+ZEE5 Digital Subscription,,upi,subscriptions
+Hoichoi Streaming,,upi,subscriptions
+Aha Video Subscription,,upi,subscriptions
+Notion Labs Software,,credit_card,subscriptions
+Figma Professional Plan,,credit_card,subscriptions
+GitHub Copilot Billing,,credit_card,subscriptions
+Microsoft 365 Personal,,credit_card,subscriptions
+Adobe Creative Cloud,,credit_card,subscriptions
+Canva Pro Annual Plan,,credit_card,subscriptions
+LinkedIn Premium Career,,credit_card,subscriptions
+Audible Audio Membership,,auto_debit,subscriptions
+Kindle Unlimited Plan,,auto_debit,subscriptions
+Times Prime Membership,,upi,subscriptions
+Swiggy One Membership,,upi,subscriptions
+Zomato Gold Membership,,upi,subscriptions
+Medium Partner Membership,,credit_card,subscriptions
+Substack Newsletter Paid,,credit_card,subscriptions
+Perplexity Pro Plan,,credit_card,subscriptions
+1Password Family Plan,,credit_card,subscriptions
+Dropbox Plus Storage,,credit_card,subscriptions
+NordVPN Annual Plan,,credit_card,subscriptions
+Slack Pro Workspace,,credit_card,subscriptions
+Vercel Pro Hosting,,credit_card,subscriptions
+DigitalOcean Cloud Droplet,,credit_card,subscriptions
+AWS Cloud Services Billing,,credit_card,subscriptions
+Mubi Cinema Streaming,,credit_card,subscriptions
+Apollo Pharmacy Retail,apollo@okaxis,upi,health
+Apollo Hospitals Enterprise,,credit_card,health
+Tata 1mg Healthcare,1mg@paytm,upi,health
+PharmEasy Online Medicine,pharmeasy@ybl,upi,health
+Netmeds Marketplace,,upi,health
+MedPlus Pharmacy Store,,debit_card,health
+Wellness Forever Chemist,,upi,health
+Guardian Pharmacy,,upi,health
+Practo Consultation Fee,practo@okicici,upi,health
+Cult.fit Fitness Pass,cultfit@okhdfcbank,credit_card,health
+Cure.fit Health Center,,credit_card,health
+Golds Gym Membership,,credit_card,health
+Anytime Fitness Club,,credit_card,health
+Manipal Hospital Billing,,credit_card,health
+Fortis Healthcare Clinic,,credit_card,health
+Max Super Speciality Hospital,,credit_card,health
+Narayana Health City,,credit_card,health
+Aster Clinic Pharmacy,,debit_card,health
+Cloudnine Maternity Care,,credit_card,health
+Dr Lal PathLabs Diagnostics,lalpath@okaxis,upi,health
+Thyrocare Blood Test,,upi,health
+Metropolis Healthcare Lab,,upi,health
+SRL Diagnostics Center,,upi,health
+Healthians Lab Package,,upi,health
+Aarthi Scans & Labs,,upi,health
+Lenskart Opticals Eyewear,lenskart@paytm,credit_card,health
+Titan Eye Plus Store,,credit_card,health
+Clove Dental Clinic,,credit_card,health
+Sabka Dentist Care,,upi,health
+Vijaya Diagnostic Centre,,upi,health
+City Medical & Chemists,citymedical@ybl,upi,health
+Sri Sai Pharma Store,,upi,health
+Generic Aadhar Pharmacy,,upi,health
+Jan Aushadhi Kendra,,upi,health
+Physiotherapy Rehab Clinic,,upi,health
+Eye Care Specialist Clinic,,upi,health
+Pediatric Clinic Consultation,,upi,health
+Pathology Lab Checkup,,debit_card,health
+Ayurveda Wellness Clinic,,upi,health
+Mindful Therapy Session,,upi,health
+MakeMyTrip India Pvt,mmt@okaxis,credit_card,travel
+Goibibo Travel Booking,goibibo@paytm,credit_card,travel
+Cleartrip Pvt Ltd,,credit_card,travel
+EaseMyTrip Holidays,,credit_card,travel
+Yatra Online Travel,,credit_card,travel
+Ixigo Flight Booking,ixigo@ybl,upi,travel
+IndiGo InterGlobe Aviation,,credit_card,travel
+Air India Airlines,,credit_card,travel
+Akasa Air Tickets,,credit_card,travel
+SpiceJet Aviation,,credit_card,travel
+AirAsia India Flight,,credit_card,travel
+Emirates Airline Ticket,,credit_card,travel
+Singapore Airlines Booking,,credit_card,travel
+Airbnb Payments Stay,,credit_card,travel
+Booking.com Hotel Stay,,credit_card,travel
+Agoda Hotel Reservation,,credit_card,travel
+OYO Rooms Hospitality,oyo@okicici,upi,travel
+Treebo Hotels Stay,,credit_card,travel
+FabHotels Booking,,upi,travel
+Zostel Backpacker Hostel,,upi,travel
+Taj Hotels Palaces Resorts,,credit_card,travel
+Marriott International Hotel,,credit_card,travel
+Hyatt Regency Stay,,credit_card,travel
+Hilton Garden Inn,,credit_card,travel
+Novotel Accor Hotel,,credit_card,travel
+Lemon Tree Hotels,,credit_card,travel
+ITC Grand Resort,,credit_card,travel
+RedBus Online Bus Ticket,redbus@okhdfcbank,upi,travel
+AbhiBus Express Booking,,upi,travel
+KSRTC Airavat Bus,,upi,travel
+VRL Travels Sleeper,,upi,travel
+Savaari Car Rentals,,credit_card,travel
+Atlys Visa Application,,credit_card,travel
+VFS Global Visa Fee,,credit_card,travel
+Duty Free Airport Retail,,credit_card,travel
+Lounge Access Airport,,credit_card,travel
+Hilltop Heritage Resort,,credit_card,travel
+Beach Cottage Goa Stay,,upi,travel
+Homestay Coorg Booking,,upi,travel
+Thomas Cook Forex Travel,,credit_card,travel
+NoBroker Technologies Rent,nobroker@okhdfcbank,credit_card,housing
+CRED RentPay Payment,credrent@axisbank,credit_card,housing
+MyGate Society Maintenance,mygate@okicici,upi,housing
+ADDA Apartment Maintenance,,upi,housing
+NoBrokerHood Society Dues,,upi,housing
+Housing.com Rent Transfer,,upi,housing
+MagicBricks Rental Pay,,upi,housing
+House Rent Monthly Landlord,landlord@okaxis,bank_transfer,housing
+Flat Rent Transfer NEFT,,bank_transfer,housing
+Apartment Maintenance Charges,,upi,housing
+Resident Welfare Association,,bank_transfer,housing
+Security Deposit Flat,,bank_transfer,housing
+Brokerage Fee Rental,,upi,housing
+UrbanClap Plumbing Repair,,upi,housing
+Local Electrician Service,,upi,housing
+Carpenter Furniture Repair,,upi,housing
+Water Tanker Society Supply,,upi,housing
+Pest Control Home Service,,upi,housing
+Asian Paints Home Painting,,credit_card,housing
+Livspace Home Interiors,,credit_card,housing
+Housekeeping Maid Salary,maid@ybl,upi,housing
+Cook Monthly Payment,cook@paytm,upi,housing
+Driver Monthly Salary,driver@okicici,upi,housing
+PG Hostel Monthly Rent,,upi,housing
+Stanza Living Rent,,auto_debit,housing
+Zolo Coliving Rent,,auto_debit,housing
+Home Shifting Packers Movers,,credit_card,housing
+Porter Mini Truck Shifting,porter@ybl,upi,housing
+Agarwal Packers and Movers,,bank_transfer,housing
+Building Repair Fund RWA,,bank_transfer,housing
+Kitchen Chimney Service,,upi,housing
+RO Water Purifier AMC,,upi,housing
+AC Repair Gas Refill,,upi,housing
+Gas Pipeline Maintenance,,upi,housing
+Hardware & Sanitary Shop,,upi,housing
+BookMyShow Bigtree Ent,bookmyshow@okhdfcbank,credit_card,entertainment
+PVR INOX Cinemas,pvrinox@okicici,credit_card,entertainment
+Cinepolis India Multiplex,,credit_card,entertainment
+District by Zomato Events,,upi,entertainment
+Paytm Insider Live Events,,upi,entertainment
+Steam Games Store Valve,,credit_card,entertainment
+PlayStation Store Sony,,credit_card,entertainment
+Xbox Game Pass Microsoft,,credit_card,entertainment
+Nintendo eShop Purchase,,credit_card,entertainment
+Epic Games Store,,credit_card,entertainment
+Riot Games Valorant VP,,upi,entertainment
+Timezone Arcade Gaming,,credit_card,entertainment
+Smaaash Bowling Alley,,credit_card,entertainment
+Amoeba Bowling Centre,,upi,entertainment
+Wonderla Amusement Park,,credit_card,entertainment
+Imagicaa Theme Park,,credit_card,entertainment
+Escape Room Bangalore,,upi,entertainment
+Comedy Club Standup Show,,upi,entertainment
+Lollapalooza Concert Pass,,credit_card,entertainment
+IPL Cricket Match Ticket,,credit_card,entertainment
+Museum Entry Ticket,,upi,entertainment
+IMAX Movie Tickets,,credit_card,entertainment
+Carnival Cinemas,,upi,entertainment
+Go Karting Track Race,,upi,entertainment
+Laser Tag Arena,,upi,entertainment
+Karaoke Lounge Entry,,credit_card,entertainment
+Pool & Snooker Club,,upi,entertainment
+Badminton Court Turf Booking,playo@ybl,upi,entertainment
+PlayO Sports Venue Booking,,upi,entertainment
+Hudle Turf Football,,upi,entertainment
+Turf Ground Cricket Match,,upi,entertainment
+Art Gallery Exhibition,,upi,entertainment
+Live Music Gig Entry,,upi,entertainment
+Board Game Cafe Entry,,upi,entertainment
+Coursera Online Course,,credit_card,education
+Udemy Learning Platform,,credit_card,education
+edX Verified Certificate,,credit_card,education
+upGrad Education Fee,,net_banking,education
+Scaler Academy Tuition,,auto_debit,education
+Pluralsight Skills Plan,,credit_card,education
+LeetCode Premium Annual,,credit_card,education
+Brilliant Org Learning,,credit_card,education
+Duolingo Plus Subscription,,auto_debit,education
+Unacademy Plus Class,,upi,education
+PhysicsWallah Course Fee,,upi,education
+Allen Career Institute,,net_banking,education
+Byjus Learning App,,auto_debit,education
+Great Learning PG Program,,net_banking,education
+IIM Executive Program Fee,,net_banking,education
+AWS Certification Exam,,credit_card,education
+Pearson VUE Exam Fee,,credit_card,education
+IELTS British Council Fee,,credit_card,education
+GRE ETS Registration,,credit_card,education
+Amazon Kindle eBook,,credit_card,education
+Crossword Bookstore,,credit_card,education
+Sapna Book House BLR,,debit_card,education
+Blossom Book House,,upi,education
+Oxford Bookstore,,credit_card,education
+College Semester Tuition Fee,,net_banking,education
+School Quarterly Fees,,net_banking,education
+University Library Dues,,upi,education
+Coaching Center Monthly Fee,,upi,education
+Music Guitar Class Fee,,upi,education
+Yoga Teacher Training,,upi,education
+Stationery & Notebooks Shop,,upi,education
+Photocopy & Printing Shop,,upi,education
+Technical Books Store,,upi,education
+Workshop Registration Fee,,upi,education
+Urban Company Home Salon,urbancompany@okhdfcbank,upi,personalCare
+Looks Salon Grooming,,credit_card,personalCare
+Toni and Guy Hair Studio,,credit_card,personalCare
+Green Trends Salon,,upi,personalCare
+Naturals Family Salon,,upi,personalCare
+Jawed Habib Hair Spa,,upi,personalCare
+Enrich Beauty Salon,,credit_card,personalCare
+Truefitt & Hill Barbershop,,credit_card,personalCare
+Bombay Shaving Company,,upi,personalCare
+Man Matters Grooming,,upi,personalCare
+Minimalist Skincare India,,upi,personalCare
+The Derma Co Cosmetics,,upi,personalCare
+Mamaearth Honasa Beauty,,upi,personalCare
+Plum Goodness Skincare,,upi,personalCare
+Sephora India Cosmetics,,credit_card,personalCare
+Bath and Body Works,,credit_card,personalCare
+Forest Essentials Ayurveda,,credit_card,personalCare
+Kama Ayurveda Store,,credit_card,personalCare
+The Body Shop Retail,,credit_card,personalCare
+MAC Cosmetics Store,,credit_card,personalCare
+Thai Spa Wellness Massage,,credit_card,personalCare
+O2 Spa Airport Lounge,,credit_card,personalCare
+Tumbledry Laundry Service,tumbledry@ybl,upi,personalCare
+UClean Dry Cleaning,,upi,personalCare
+Local Laundry Press Ironing,,upi,personalCare
+Dry Cleaner Garment Care,,upi,personalCare
+Barber Shop Haircut,barber@paytm,upi,personalCare
+Beard Trim Mens Salon,,upi,personalCare
+Nail Art Beauty Studio,,upi,personalCare
+Skincare Facial Clinic,,credit_card,personalCare
+Tailor Boutique Stitching,,upi,personalCare
+Shoe Laundry Care,,upi,personalCare
+Perfume Fragrance Store,,credit_card,personalCare
+Eyebrow Threading Parlour,,upi,personalCare
+Salary Credit Payroll,payroll@okhdfcbank,bank_transfer,income
+ACME Tech India Salary,,bank_transfer,income
+Monthly Salary NEFT Credit,,bank_transfer,income
+Google India Payroll,,bank_transfer,income
+Amazon Dev Center Salary,,bank_transfer,income
+Microsoft IDC Payroll,,bank_transfer,income
+Infosys Limited Salary,,bank_transfer,income
+TCS Payroll Credit,,bank_transfer,income
+Flipkart Salary NEFT,,bank_transfer,income
+Razorpay Payroll Credit,,bank_transfer,income
+Quarterly Interest Paid,,bank_transfer,income
+Savings Account Interest Cr,,bank_transfer,income
+FD Interest Credit,,bank_transfer,income
+Dividend Credit NSE Share,,bank_transfer,income
+Mutual Fund Dividend Payout,,bank_transfer,income
+Freelance Consulting Invoice,,bank_transfer,income
+Client Payment Upwork,,bank_transfer,income
+Expense Reimbursement Corp,,bank_transfer,income
+Travel Reimbursement Credit,,bank_transfer,income
+Annual Performance Bonus,,bank_transfer,income
+Internship Stipend Credit,,bank_transfer,income
+Income Tax Refund CPC,,bank_transfer,income
+Credit Card Cashback Reward,,credit_card,income
+Rental Income Received,,bank_transfer,income
+Bonus Payout NEFT,,bank_transfer,income
+ESOP Sale Proceeds Credit,,bank_transfer,income
+Commission Payout Credit,,bank_transfer,income
+Google AdSense Payout,,bank_transfer,income
+YouTube Creator Payout,,bank_transfer,income
+Stripe Payout Deposit,,bank_transfer,income
+Affiliate Earnings Credit,,bank_transfer,income
+Cash Deposit ATM,,atm,income
+Gift Money Received UPI,,upi,income
+Friend Split Settlement Cr,,upi,income

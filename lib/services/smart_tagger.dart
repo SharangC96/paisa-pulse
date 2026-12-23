@@ -1,5 +1,6 @@
 import '../models/merchant_rule.dart';
 import '../models/transaction.dart';
+import 'classifier/category_classifier.dart';
 
 class TaggingResult {
   const TaggingResult({
@@ -7,12 +8,16 @@ class TaggingResult {
     required this.tags,
     this.kindOverride,
     this.matchedRuleLabel,
+    this.classifierId,
+    this.confidence = 1.0,
   });
 
   final ExpenseCategory category;
   final List<String> tags;
   final TransactionKind? kindOverride;
   final String? matchedRuleLabel;
+  final String? classifierId;
+  final double confidence;
 }
 
 class _CategoryRule {
@@ -27,12 +32,77 @@ class _CategoryRule {
   final List<String> extraTags;
 }
 
-/// Automatically categorizes and tags transactions using:
-/// 1. User-defined / learned [MerchantRule]s (highest priority)
-/// 2. Curated merchant, UPI VPA, and keyword taxonomy
-/// 3. Contextual behavioral tags (`#weekend`, `#late-night`, `#high-value`, etc.)
-class SmartTagger {
-  const SmartTagger();
+/// Pluggable classifier wrapping user-defined / learned [MerchantRule]s.
+class LearnedRulesClassifier implements CategoryClassifier {
+  const LearnedRulesClassifier();
+
+  @override
+  String get id => 'learned_rules';
+
+  @override
+  String get displayName => 'Your Learned Rules';
+
+  @override
+  double get minConfidence => 1.0;
+
+  @override
+  ClassifierMetadata get metadata => const ClassifierMetadata(
+        id: 'learned_rules',
+        displayName: 'Your Learned Rules',
+        version: 'local',
+        details: 'Highest priority — remembers your manual corrections',
+      );
+
+  @override
+  CategoryPrediction? predict(ClassificationInput input) {
+    final merchantLower = input.merchant.toLowerCase();
+    final vpaLower = (input.vpa ?? '').toLowerCase();
+    final smsLower = (input.rawSms ?? '').toLowerCase();
+
+    for (final rule in input.customRules) {
+      final pat = rule.pattern.trim().toLowerCase();
+      if (pat.isEmpty) continue;
+      final matched = switch (rule.matchField) {
+        RuleMatchField.merchant => merchantLower.contains(pat),
+        RuleMatchField.vpa => vpaLower.contains(pat),
+        RuleMatchField.smsBody =>
+          smsLower.contains(pat) || merchantLower.contains(pat),
+      };
+      if (matched) {
+        return CategoryPrediction(
+          category: rule.category,
+          confidence: 1.0,
+          sourceId: id,
+          reason: 'Matched your rule "${rule.pattern}"',
+          suggestedTags: [...rule.tags, 'custom-rule'],
+          kindOverride: rule.kind,
+        );
+      }
+    }
+    return null;
+  }
+}
+
+/// Pluggable deterministic classifier backed by curated Indian merchant regexes.
+class RuleTaxonomyClassifier implements CategoryClassifier {
+  const RuleTaxonomyClassifier();
+
+  @override
+  String get id => 'rule_taxonomy';
+
+  @override
+  String get displayName => 'Rule Engine';
+
+  @override
+  double get minConfidence => 0.8;
+
+  @override
+  ClassifierMetadata get metadata => const ClassifierMetadata(
+        id: 'rule_taxonomy',
+        displayName: 'Rule Engine',
+        version: '1.0',
+        details: 'Fast regex & keyword taxonomy for Indian banks & UPI',
+      );
 
   static final List<_CategoryRule> _rules = [
     // Groceries BEFORE Food so Blinkit/Zepto/Instamart land in Groceries.
@@ -135,12 +205,57 @@ class SmartTagger {
     _CategoryRule(
       category: ExpenseCategory.income,
       pattern: RegExp(
-        r'\b(salary|payroll|dividend|interest\s*credited|bonus|stipend|reimbursement|freelance)\b',
+        r'\b(salary|payroll|dividend|interest\s*credited|bonus|stipend|reimbursement)\b',
         caseSensitive: false,
       ),
       extraTags: const ['income'],
     ),
   ];
+
+  @override
+  CategoryPrediction? predict(ClassificationInput input) {
+    if (input.kind == TransactionKind.investment ||
+        input.kind == TransactionKind.selfTransfer) {
+      return null;
+    }
+
+    final combined = '${input.merchant} ${input.vpa ?? ''} ${input.rawSms ?? ''}';
+    for (final rule in _rules) {
+      if (rule.pattern.hasMatch(combined)) {
+        return CategoryPrediction(
+          category: rule.category,
+          confidence: 0.92,
+          sourceId: id,
+          reason: 'Matched rule taxonomy (${rule.category.label})',
+          suggestedTags: rule.extraTags,
+        );
+      }
+    }
+    return null;
+  }
+}
+
+/// Automatically categorizes and tags transactions using a pluggable
+/// [ClassifierChain]:
+/// 1. [LearnedRulesClassifier] (user-defined / learned rules — highest priority)
+/// 2. [RuleTaxonomyClassifier] (curated Indian merchant regex taxonomy)
+/// 3. Optional fallback [CategoryClassifier] (e.g. [NaiveBayesModelClassifier],
+///    LiteRT embedding model, Gemini Nano on Pixel 9+, etc.)
+/// Plus contextual behavioral tags (`#upi`, `#credit-card`, `#weekend`, etc.).
+class SmartTagger {
+  const SmartTagger({this.fallbackClassifier});
+
+  /// Optional pluggable ML / AI classifier invoked only when learned rules and
+  /// the deterministic rule engine abstain.
+  final CategoryClassifier? fallbackClassifier;
+
+  ClassifierChain buildChain({bool useFallback = true}) {
+    return ClassifierChain([
+      const LearnedRulesClassifier(),
+      const RuleTaxonomyClassifier(),
+      if (useFallback && fallbackClassifier != null) fallbackClassifier!,
+    ]);
+  }
 
   TaggingResult tag({
     required String merchant,
@@ -154,63 +269,70 @@ class SmartTagger {
     ExpenseCategory? suggestedCategory,
     List<String> baseTags = const [],
     List<MerchantRule> customRules = const [],
+    bool useMlFallback = true,
   }) {
     final tags = <String>{...baseTags};
     ExpenseCategory category = suggestedCategory ?? ExpenseCategory.uncategorized;
     TransactionKind? kindOverride;
     String? matchedRuleLabel;
+    String? classifierId;
+    double confidence = 1.0;
 
-    final merchantLower = merchant.toLowerCase();
-    final vpaLower = (vpa ?? '').toLowerCase();
-    final smsLower = (rawSms ?? '').toLowerCase();
+    final input = ClassificationInput(
+      merchant: merchant,
+      channel: channel,
+      kind: kind,
+      vpa: vpa,
+      rawSms: rawSms,
+      amount: amount,
+      customRules: customRules,
+    );
 
-    // 1. User-learned custom rules always win.
-    for (final rule in customRules) {
-      final pat = rule.pattern.trim().toLowerCase();
-      if (pat.isEmpty) continue;
-      final matched = switch (rule.matchField) {
-        RuleMatchField.merchant => merchantLower.contains(pat),
-        RuleMatchField.vpa => vpaLower.contains(pat),
-        RuleMatchField.smsBody => smsLower.contains(pat) || merchantLower.contains(pat),
-      };
-      if (matched) {
-        category = rule.category;
-        kindOverride = rule.kind;
-        tags.addAll(rule.tags);
-        tags.add('custom-rule');
-        matchedRuleLabel = rule.pattern;
-        break;
-      }
-    }
-
-    // 2. Built-in rule taxonomy (skipped if already locked to investment/self-transfer or custom rule matched).
-    if (matchedRuleLabel == null &&
-        suggestedCategory == null &&
+    // 1. User-learned rules always win (even over suggestedCategory).
+    final learned = const LearnedRulesClassifier().predict(input);
+    if (learned != null) {
+      category = learned.category;
+      kindOverride = learned.kindOverride;
+      tags.addAll(learned.suggestedTags);
+      matchedRuleLabel = learned.reason;
+      classifierId = learned.sourceId;
+      confidence = learned.confidence;
+    } else if (suggestedCategory == null &&
         kind != TransactionKind.investment &&
         kind != TransactionKind.selfTransfer) {
-      final combined = '$merchant $vpa ${rawSms ?? ''}';
-      for (final rule in _rules) {
-        if (rule.pattern.hasMatch(combined)) {
-          category = rule.category;
-          tags.addAll(rule.extraTags);
-          break;
+      // 2. Deterministic rule engine -> 3. Optional pluggable ML fallback.
+      final prediction = ClassifierChain([
+        const RuleTaxonomyClassifier(),
+        if (useMlFallback && fallbackClassifier != null) fallbackClassifier!,
+      ]).classify(input);
+
+      if (prediction != null) {
+        category = prediction.category;
+        kindOverride = prediction.kindOverride;
+        tags.addAll(prediction.suggestedTags);
+        classifierId = prediction.sourceId;
+        confidence = prediction.confidence;
+        if (prediction.sourceId != 'rule_taxonomy') {
+          matchedRuleLabel = prediction.reason;
         }
       }
     }
 
     // Handle delivery sub-tag for Swiggy/Zomato.
-    if (RegExp(r'\b(swiggy|zomato|blinkit|zepto|instamart|bigbasket)\b', caseSensitive: false)
+    if (RegExp(r'\b(swiggy|zomato|blinkit|zepto|instamart|bigbasket)\b',
+            caseSensitive: false)
         .hasMatch(merchant)) {
       tags.add('delivery');
     }
 
     // Handle fuel sub-tag.
-    if (RegExp(r'\b(hpcl|bpcl|iocl|indian\s*oil|shell|petrol|diesel|fuel)\b', caseSensitive: false)
+    if (RegExp(r'\b(hpcl|bpcl|iocl|indian\s*oil|shell|petrol|diesel|fuel)\b',
+            caseSensitive: false)
         .hasMatch('$merchant ${rawSms ?? ''}')) {
       tags.add('fuel');
     }
 
-    // 3. Payment channel tags.
+    // Payment channel tags.
     switch (channel) {
       case PaymentChannel.upi:
         tags.add('upi');
@@ -228,7 +350,7 @@ class SmartTagger {
         break;
     }
 
-    // 4. Contextual & behavioral tags.
+    // Contextual & behavioral tags.
     if (source != TransactionSource.manual) {
       tags.add('auto-parsed');
     }
@@ -253,6 +375,8 @@ class SmartTagger {
       tags: tags.toList()..sort(),
       kindOverride: kindOverride,
       matchedRuleLabel: matchedRuleLabel,
+      classifierId: classifierId,
+      confidence: confidence,
     );
   }
 }

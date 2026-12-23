@@ -14,7 +14,10 @@ import '../models/raw_sms.dart';
 import '../models/transaction.dart';
 import '../models/user_account.dart';
 import '../services/analytics_service.dart';
+import '../services/classifier/category_classifier.dart';
+import '../services/classifier/naive_bayes_classifier.dart';
 import '../services/sample_data.dart';
+import '../services/smart_tagger.dart';
 import '../services/sms_bridge.dart';
 import '../services/transaction_pipeline.dart';
 import '../services/transfer_investment_detector.dart';
@@ -44,15 +47,21 @@ class AppController extends ChangeNotifier {
     TransactionPipeline? pipeline,
     AnalyticsService? analytics,
     TransferInvestmentDetector? detector,
+    CategoryClassifier? fallbackClassifier,
   })  : db = db ?? DatabaseHelper(),
         smsBridge = smsBridge ?? SmsBridge(),
-        pipeline = pipeline ?? const TransactionPipeline(),
+        _explicitPipeline = pipeline,
+        pipeline = pipeline ??
+            TransactionPipeline(
+              tagger: SmartTagger(fallbackClassifier: fallbackClassifier),
+            ),
         analytics = analytics ?? const AnalyticsService(),
         detector = detector ?? const TransferInvestmentDetector();
 
   final DatabaseHelper db;
   final SmsBridge smsBridge;
-  final TransactionPipeline pipeline;
+  final TransactionPipeline? _explicitPipeline;
+  TransactionPipeline pipeline;
   final AnalyticsService analytics;
   final TransferInvestmentDetector detector;
   final _uuid = const Uuid();
@@ -60,6 +69,7 @@ class AppController extends ChangeNotifier {
   static const _prefMonthlyBudget = 'monthly_budget';
   static const _prefLastSmsSyncMs = 'last_sms_sync_ms';
   static const _prefAutoListenSms = 'auto_listen_sms';
+  static const _prefUseMlClassifier = 'use_ml_classifier';
   static const _prefDarkMode = 'dark_mode_override'; // 'system', 'light', 'dark'
 
   SharedPreferences? _prefs;
@@ -70,6 +80,7 @@ class AppController extends ChangeNotifier {
   bool isSyncing = false;
   bool hasSmsPermission = false;
   bool autoListenSms = true;
+  bool useMlClassifier = true;
   double monthlyBudget = 40000;
   DateTime? lastSmsSync;
   String themeModeKey = 'system';
@@ -79,6 +90,9 @@ class AppController extends ChangeNotifier {
   List<UserAccount> userAccounts = [];
   List<MerchantRule> merchantRules = [];
 
+  List<ClassifierMetadata> get activeClassifiers =>
+      pipeline.tagger.buildChain(useFallback: useMlClassifier).activeMetadata;
+
   Future<void> initialize() async {
     isLoading = true;
     notifyListeners();
@@ -86,10 +100,21 @@ class AppController extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     monthlyBudget = _prefs?.getDouble(_prefMonthlyBudget) ?? 40000;
     autoListenSms = _prefs?.getBool(_prefAutoListenSms) ?? true;
+    useMlClassifier = _prefs?.getBool(_prefUseMlClassifier) ?? true;
     themeModeKey = _prefs?.getString(_prefDarkMode) ?? 'system';
     final syncMs = _prefs?.getInt(_prefLastSmsSyncMs);
     if (syncMs != null && syncMs > 0) {
       lastSmsSync = DateTime.fromMillisecondsSinceEpoch(syncMs);
+    }
+
+    // Load bundled pluggable Naive Bayes model if none was injected.
+    if (_explicitPipeline == null && pipeline.tagger.fallbackClassifier == null) {
+      final nbModel = await NaiveBayesModelClassifier.tryLoadAsset();
+      if (nbModel != null) {
+        pipeline = TransactionPipeline(
+          tagger: SmartTagger(fallbackClassifier: nbModel),
+        );
+      }
     }
 
     await _reloadFromDb();
@@ -220,6 +245,7 @@ class AppController extends ChangeNotifier {
       userAccounts: userAccounts,
       customRules: merchantRules,
       existingFingerprints: existingFps,
+      useMlFallback: useMlClassifier,
     );
   }
 
@@ -241,6 +267,7 @@ class AppController extends ChangeNotifier {
       userAccounts: userAccounts,
       customRules: merchantRules,
       existingFingerprints: existingFps,
+      useMlFallback: useMlClassifier,
     );
 
     final toInsert = <ExpenseTransaction>[];
@@ -404,6 +431,12 @@ class AppController extends ChangeNotifier {
   Future<void> setAutoListenSms(bool value) async {
     autoListenSms = value;
     await _prefs?.setBool(_prefAutoListenSms, value);
+    notifyListeners();
+  }
+
+  Future<void> setUseMlClassifier(bool value) async {
+    useMlClassifier = value;
+    await _prefs?.setBool(_prefUseMlClassifier, value);
     notifyListeners();
   }
 
