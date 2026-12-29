@@ -41,8 +41,8 @@
    - **iOS:** Since Apple prohibits third-party apps from reading the SMS inbox directly, Paisa Pulse supports:
      - **Apple Shortcuts Automation** via custom URL scheme: `paisapulse://ingest?sender=Shortcut&body=<URL-encoded message>`
      - **Bulk Paste & Preview SMS Importer** inside the **SMS Hub** tab
-   - Automatically skips **OTPs**, **promotional loan/offer spam**, **failed/declined alerts**, **bill due reminders**, and **upcoming auto-debit notices**.
-   - Deterministic **SHA-256 deduplication fingerprint** prevents duplicate imports when re-scanning.
+   - Automatically skips **OTPs**, **promotional loan/offer spam** (including TRAI `-P` headers, offers containing amounts, and marketing links without settlement proof), **failed/declined alerts**, **bill due reminders**, and **upcoming auto-debit notices**.
+   - Deterministic **SHA-256 deduplication fingerprint** prevents duplicate imports when re-scanning, and deleting an SMS transaction stores its fingerprint in `dismissed_fingerprints` so it **never comes back** on re-sync.
 
 2. **Manual Expense & Income Entry**
    - Add, edit, or delete transactions across `Expense`, `Income`, `Self Transfer`, `Investment`, and `Refund`.
@@ -52,9 +52,9 @@
 3. **Smart Auto-Tagging Engine (Pluggable Classifier Chain)**
    - Runs a prioritized 3-tier pluggable `ClassifierChain` (`LearnedRulesClassifier` → `RuleTaxonomyClassifier` → `NaiveBayesModelClassifier`):
      1. **Your Learned Rules** (`merchant_rules`, highest priority — remembers manual edits)
-     2. **Rule Taxonomy** (Food & Dining, Groceries, Transport & Fuel, Shopping, Bills & Utilities, Subscriptions, Health & Wellness, Travel & Stay, Rent & Housing, Entertainment, Education, Personal Care)
-     3. **Trained On-Device ML Fallback** (`assets/models/txn_classifier_v1.json` — ~175 KB sparse Multinomial Naive Bayes model trained via `ml/train_classifier.py`, zero native dependencies, `< 0.1 ms` inference on Pixel 7 & iOS; abstains when uncertain and can be toggled in **Settings → Smart Classifier Engine**)
-   - Contextual behavioral tags (`#upi`, `#credit-card`, `#subscription`, `#delivery`, `#fuel`, `#weekend`, `#late-night`, `#high-value`, `#small-ticket`, `#ml-tagged`).
+     2. **Rule Taxonomy** (Food & Dining, Groceries, Transport & Fuel, Shopping, Bills & Utilities, Subscriptions, Health & Wellness, Travel & Stay, Rent & Housing, Entertainment, Education, Personal Care, Gifting)
+     3. **Trained On-Device ML Fallback** (`assets/models/txn_classifier_v1.json` — ~183 KB sparse Multinomial Naive Bayes model across 14 categories trained via `ml/train_classifier.py`, zero native dependencies, `< 0.1 ms` inference on Pixel 7 & iOS; abstains when uncertain and can be toggled in **Settings → Smart Classifier Engine**)
+   - Contextual behavioral tags (`#upi`, `#credit-card`, `#subscription`, `#delivery`, `#fuel`, `#gifting`, `#weekend`, `#late-night`, `#high-value`, `#small-ticket`, `#ml-tagged`).
 
 4. **Smart Self-Transfer & Investment Exclusion**
    - **Investments** (Zerodha, Groww, Upstox, Angel One, Kuvera, Paytm Money, INDmoney, ICCL, BSE StAR MF, CAMS, KFintech, SIP, Mutual Funds, FD, RD, PPF, NPS, SGB, ETF, Digital Gold) are tracked separately under **Investments** and strictly **excluded from expense totals**.

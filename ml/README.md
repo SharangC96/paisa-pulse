@@ -16,7 +16,7 @@ Reproducible, zero-dependency Python pipeline that trains the compact pluggable 
    merchant,vpa,channel,category
    Kaveri Fresh Mart,kaverifresh@okaxis,upi,groceries
    ```
-   Valid categories match `ExpenseCategory` enum names (`food`, `groceries`, `transport`, `shopping`, `bills`, `subscriptions`, `health`, `travel`, `housing`, `entertainment`, `education`, `personalCare`, `income`).
+   Valid categories match `ExpenseCategory` enum names (`food`, `groceries`, `transport`, `shopping`, `bills`, `subscriptions`, `health`, `travel`, `housing`, `entertainment`, `education`, `personalCare`, `gifting`, `income`).
 
 2. Run training & 5-fold stratified cross-validation:
    ```bash

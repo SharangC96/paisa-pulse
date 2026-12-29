@@ -73,4 +73,52 @@ void main() {
     expect(json, contains('fp_unique_1'));
     expect(json, contains('HDFC Savings'));
   });
+
+  test('deleting an SMS transaction remembers its fingerprint so re-sync skips it', () async {
+    final helper = await openInMemoryHelper();
+    addTearDown(helper.close);
+
+    final promoTxn = ExpenseTransaction(
+      id: 'promo-1',
+      amount: 50000,
+      isDebit: true,
+      kind: TransactionKind.expense,
+      category: ExpenseCategory.uncategorized,
+      merchant: 'Some Promo',
+      channel: PaymentChannel.other,
+      source: TransactionSource.smsAndroid,
+      timestamp: DateTime(2026, 12, 22, 10, 0),
+      fingerprint: 'fp_deleted_promo',
+    );
+
+    await helper.insertBatchIgnoringDuplicates([promoTxn]);
+    expect((await helper.getAllTransactions()).length, 1);
+
+    await helper.deleteTransaction('promo-1');
+    expect(await helper.getAllTransactions(), isEmpty);
+    expect(await helper.getDismissedFingerprintCount(), 1);
+    expect(await helper.getExistingFingerprints(), contains('fp_deleted_promo'));
+
+    await helper.clearDismissedFingerprints();
+    expect(await helper.getDismissedFingerprintCount(), 0);
+  });
+
+  test('upgrades v1 schema cleanly to v2 with dismissed_fingerprints table', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 2,
+        onCreate: (d, _) async {
+          await d.execute('CREATE TABLE transactions (id TEXT PRIMARY KEY, fingerprint TEXT UNIQUE)');
+          await d.execute('CREATE TABLE user_accounts (id TEXT PRIMARY KEY)');
+          await d.execute('CREATE TABLE merchant_rules (id TEXT PRIMARY KEY)');
+          await DatabaseHelper.upgradeSchema(d, 1, 2);
+        },
+      ),
+    );
+    final helper = DatabaseHelper(database: db);
+    addTearDown(helper.close);
+
+    expect(await helper.getDismissedFingerprintCount(), 0);
+  });
 }

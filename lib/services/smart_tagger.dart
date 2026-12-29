@@ -171,6 +171,14 @@ class RuleTaxonomyClassifier implements CategoryClassifier {
       extraTags: const ['health'],
     ),
     _CategoryRule(
+      category: ExpenseCategory.gifting,
+      pattern: RegExp(
+        r'\b(gifting|gifts?|ferns\s*n\s*petals|fnp|igp\.com|\bigp\b|floweraura|winni|archies|bouquet|florist|flowers?|hamper|gift\s*card|gift\s*voucher|greeting\s*card|shagun|sagan|rakhi|wedding\s*gift|birthday\s*gift|anniversary\s*gift|diwali\s*gift|secret\s*santa|personalized\s*gift|custom\s*gift|chumbak|propshop24|the\s*gift\s*studio|gyftr|woohoo|qwikcilver)\b',
+        caseSensitive: false,
+      ),
+      extraTags: const ['gifting'],
+    ),
+    _CategoryRule(
       category: ExpenseCategory.shopping,
       pattern: RegExp(
         r'\b(amazon|flipkart|myntra|ajio|nykaa|meesho|tatacliq|decathlon|croma|reliance\s*digital|vijay\s*sales|apple\s*store|uniqlo|zara|h&m|westside|pantaloons|shoppers\s*stop|ikea|pepperfry|urban\s*ladder|boat|noise|nike|adidas|puma|firstcry|bewakoof|snapdeal)\b',

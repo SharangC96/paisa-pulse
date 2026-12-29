@@ -317,6 +317,7 @@ def main() -> None:
         ("Highway Fuel Junction", "", "credit_card"),
         ("Royal Orchid Resort Goa", "", "credit_card"),
         ("Anand Hair Studio", "", "upi"),
+        ("Wedding Shagun Gift Box", "", "upi"),
         ("XYZ98765", "", "upi"),
     ]
     print("\nUnseen merchant probes:")

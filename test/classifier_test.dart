@@ -50,7 +50,7 @@ void main() {
 
   test('loads trained model metadata and active sparse weights', () {
     expect(model.id, 'paisa_pulse_nb_v1');
-    expect(model.classes.length, 13);
+    expect(model.classes.length, 14);
     expect(model.weights.length, greaterThan(1000));
     expect(model.cvAccuracy, greaterThan(0.55));
   });
@@ -66,6 +66,8 @@ void main() {
       'Narayana Speciality Hospital': ExpenseCategory.health,
       'Mahanagar Piped Utility': ExpenseCategory.bills,
       'Allen Coaching Institute': ExpenseCategory.education,
+      'Wedding Shagun Gift Box': ExpenseCategory.gifting,
+      'Diwali Dry Fruit Hamper': ExpenseCategory.gifting,
     };
 
     for (final entry in cases.entries) {
@@ -179,5 +181,19 @@ void main() {
     expect(res.category, ExpenseCategory.education);
     expect(res.classifierId, 'stub_embedding');
     expect(res.tags, contains('stub-ml'));
+  });
+
+  test('RuleTaxonomyClassifier tags FNP and shagun as gifting ahead of shopping', () {
+    final tagger = SmartTagger(fallbackClassifier: model);
+    final fnp = tagger.tag(
+      merchant: 'Ferns N Petals',
+      amount: 1299,
+      channel: PaymentChannel.upi,
+      kind: TransactionKind.expense,
+      timestamp: now,
+      source: TransactionSource.smsAndroid,
+    );
+    expect(fnp.category, ExpenseCategory.gifting);
+    expect(fnp.tags, contains('gifting'));
   });
 }

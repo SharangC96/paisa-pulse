@@ -11,7 +11,7 @@ class DatabaseHelper {
   DatabaseHelper({Database? database}) : _db = database;
 
   static const _dbName = 'paisa_pulse.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
 
   Database? _db;
 
@@ -23,6 +23,7 @@ class DatabaseHelper {
       path,
       version: _dbVersion,
       onCreate: createSchema,
+      onUpgrade: upgradeSchema,
     );
     return _db!;
   }
@@ -89,6 +90,27 @@ class DatabaseHelper {
         created_at INTEGER NOT NULL
       )
     ''');
+
+    await _createDismissedTable(db);
+  }
+
+  static Future<void> upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await _createDismissedTable(db);
+    }
+  }
+
+  static Future<void> _createDismissedTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS dismissed_fingerprints (
+        fingerprint TEXT PRIMARY KEY,
+        dismissed_at INTEGER NOT NULL
+      )
+    ''');
   }
 
   // -------------------- Transactions --------------------
@@ -99,17 +121,38 @@ class DatabaseHelper {
     return rows.map(ExpenseTransaction.fromMap).toList();
   }
 
+  /// Returns all fingerprints from both active transactions AND previously
+  /// deleted SMS transactions so re-syncing never brings deleted spam back.
   Future<Set<String>> getExistingFingerprints() async {
     final db = await database;
-    final rows = await db.query(
+    final activeRows = await db.query(
       'transactions',
       columns: ['fingerprint'],
       where: 'fingerprint IS NOT NULL',
     );
-    return rows
-        .map((r) => r['fingerprint'] as String?)
-        .whereType<String>()
-        .toSet();
+    final dismissedRows = await db.query(
+      'dismissed_fingerprints',
+      columns: ['fingerprint'],
+    );
+    return {
+      ...activeRows.map((r) => r['fingerprint'] as String?).whereType<String>(),
+      ...dismissedRows
+          .map((r) => r['fingerprint'] as String?)
+          .whereType<String>(),
+    };
+  }
+
+  Future<int> getDismissedFingerprintCount() async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS cnt FROM dismissed_fingerprints',
+    );
+    return (rows.first['cnt'] as int?) ?? 0;
+  }
+
+  Future<void> clearDismissedFingerprints() async {
+    final db = await database;
+    await db.delete('dismissed_fingerprints');
   }
 
   Future<void> upsertTransaction(ExpenseTransaction txn) async {
@@ -157,14 +200,38 @@ class DatabaseHelper {
 
   Future<void> deleteTransaction(String id) async {
     final db = await database;
-    await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
-    // Unlink any counterpart pointing at this deleted record.
-    await db.update(
-      'transactions',
-      {'paired_transaction_id': null},
-      where: 'paired_transaction_id = ?',
-      whereArgs: [id],
-    );
+    await db.transaction((txnDb) async {
+      // Remember SMS fingerprint so deleting a promo/spam item keeps it gone on re-sync.
+      final existing = await txnDb.query(
+        'transactions',
+        columns: ['fingerprint'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) {
+        final fp = existing.first['fingerprint'] as String?;
+        if (fp != null && fp.isNotEmpty) {
+          await txnDb.insert(
+            'dismissed_fingerprints',
+            {
+              'fingerprint': fp,
+              'dismissed_at': DateTime.now().millisecondsSinceEpoch,
+            },
+            conflictAlgorithm: ConflictAlgorithm.ignore,
+          );
+        }
+      }
+
+      await txnDb.delete('transactions', where: 'id = ?', whereArgs: [id]);
+      // Unlink any counterpart pointing at this deleted record.
+      await txnDb.update(
+        'transactions',
+        {'paired_transaction_id': null},
+        where: 'paired_transaction_id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 
   // -------------------- User Accounts --------------------
@@ -219,6 +286,7 @@ class DatabaseHelper {
       await t.delete('transactions');
       await t.delete('user_accounts');
       await t.delete('merchant_rules');
+      await t.delete('dismissed_fingerprints');
     });
   }
 

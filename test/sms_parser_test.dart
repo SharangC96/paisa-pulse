@@ -175,5 +175,78 @@ void main() {
       expect(results[1].isTransaction, isFalse);
       expect(results[2].isTransaction, isTrue);
     });
+
+    test('skips loan offer SMS even when it says credited and mentions A/c', () {
+      final res = parser.parse(
+        RawSmsMessage(
+          sender: 'VM-HDFCBK',
+          body:
+              'Congrats! Pre-approved personal loan of Rs.5,00,000! Get funds credited to A/c XX4321 in 5 mins. Apply now.',
+          timestamp: baseTime,
+        ),
+      );
+      expect(res.isTransaction, isFalse);
+    });
+
+    test('skips voucher and offer promos containing sent/worth/off/T&C', () {
+      final res = parser.parse(
+        RawSmsMessage(
+          sender: 'JM-SWIGGY',
+          body:
+              'Sent you a voucher worth Rs.500! Flat 50% off on orders. Use code SAVE50. T&C apply.',
+          timestamp: baseTime,
+        ),
+      );
+      expect(res.isTransaction, isFalse);
+    });
+
+    test('skips EMI marketing SMS with interest rate and shortlink', () {
+      final res = parser.parse(
+        RawSmsMessage(
+          sender: 'AX-BAJAJF',
+          body:
+              'Get loan up to Rs.3,00,000 at 10.49% p.a. Zero processing fee. EMI starting at Rs.3,999. Click https://bit.ly/abc123',
+          timestamp: baseTime,
+        ),
+      );
+      expect(res.isTransaction, isFalse);
+    });
+
+    test('skips TRAI DLT promotional headers ending with -P', () {
+      final res = parser.parse(
+        RawSmsMessage(
+          sender: 'AD-HDFCBK-P',
+          body: 'Rs.1,000 debited from A/c XX4321 via UPI Ref 123456789.',
+          timestamp: baseTime,
+        ),
+      );
+      expect(res.isTransaction, isFalse);
+      expect(res.skipReason, contains('-P'));
+    });
+
+    test('skips debit/credit-like text with no account, card, rail, or ref context', () {
+      final res = parser.parse(
+        RawSmsMessage(
+          sender: 'VK-BRANDS',
+          body: 'You paid Rs.999 for great style? Check out our new collection today!',
+          timestamp: baseTime,
+        ),
+      );
+      expect(res.isTransaction, isFalse);
+    });
+
+    test('still parses genuine Home Loan EMI auto-debit with A/c and Ref', () {
+      final res = parser.parse(
+        RawSmsMessage(
+          sender: 'VM-HDFCBK',
+          body:
+              'Rs.34,500.00 debited from A/c XX4321 towards Home Loan EMI on 05-12-2026. Ref 612300998877. Avl Bal Rs.1,10,000.',
+          timestamp: baseTime,
+        ),
+      );
+      expect(res.isTransaction, isTrue);
+      expect(res.amount, closeTo(34500.0, 0.001));
+      expect(res.isDebit, isTrue);
+    });
   });
 }

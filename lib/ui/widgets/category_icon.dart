@@ -16,6 +16,7 @@ IconData iconForCategory(ExpenseCategory category) {
     ExpenseCategory.entertainment => Icons.movie_rounded,
     ExpenseCategory.education => Icons.school_rounded,
     ExpenseCategory.personalCare => Icons.spa_rounded,
+    ExpenseCategory.gifting => Icons.card_giftcard_rounded,
     ExpenseCategory.income => Icons.arrow_downward_rounded,
     ExpenseCategory.investment => Icons.trending_up_rounded,
     ExpenseCategory.selfTransfer => Icons.swap_horiz_rounded,

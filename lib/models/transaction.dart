@@ -150,6 +150,7 @@ enum ExpenseCategory {
   entertainment('Entertainment', 0xFFD97706),
   education('Education', 0xFF0D9488),
   personalCare('Personal Care', 0xFFEC4899),
+  gifting('Gifting', 0xFFF43F5E),
   income('Income & Salary', 0xFF059669),
   investment('Investments', 0xFF0284C7),
   selfTransfer('Self Transfer', 0xFF64748B),

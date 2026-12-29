@@ -16,8 +16,32 @@ class SmsParser {
     caseSensitive: false,
   );
 
-  static final RegExp _promoPattern = RegExp(
-    r'\b(pre[\s-]?approved|instant\s*loan|apply\s*now|get\s*up\s*to|flat\s*\d+%\s*off|special\s*offer|limited\s*time|congratulations|you\s*have\s*won|unlock\s*now|claim\s*your|upgrade\s*your\s*card|credit\s*limit\s*increase\s*offer|use\s*code|voucher|coupon|cashback\s*offer|t&c\s*apply|click\s*here)\b',
+  static final RegExp _traiPromoSenderPattern = RegExp(
+    r'-[pP]$',
+  );
+
+  static final RegExp _hardPromoPattern = RegExp(
+    r'\b(pre[\s-]?approved|instant\s*(?:personal\s*)?loan|loan\s*(?:offer|approved|of\s*up\s*to|up\s*to|in\s*\d+\s*min)|get\s+(?:a\s+|an\s+|instant\s+|quick\s+)?(?:personal\s+|home\s+|business\s+|gold\s+|car\s+)?loan|avail\s*(?:now|loan|offer|your|up\s*to|instant)|eligible\s*(?:for|to\s*get)|qualify\s*for|sanctioned\s*up\s*to|disburs(?:al|ed\s*in\s*\d+)|credit\s*limit\s*(?:increase|enhancement|upgrade|offer)|upgrade\s*your\s*card|no[\s-]?cost\s*emi|zero\s*(?:processing\s*fee|down\s*payment|foreclosure|interest)|processing\s*fee|interest\s*(?:rate|@|starts?|starting)|p\.?\s*a\.?|tenure\s*up\s*to|emi\s*(?:starts?|starting|as\s*low\s*as|only)|apply\s*(?:now|here|online|today|in\s*\d+)|flat\s*\d+%\s*off|up\s*to\s*\d+%\s*off|flat\s*(?:inr|rs\.?|₹)\s*[\d,]+\s*off|(?:get|win|earn|save|grab|enjoy)\s+(?:up\s*to\s+|flat\s+)?(?:inr|rs\.?|₹)|worth\s*(?:inr|rs\.?|₹)|starting\s*(?:at|from)\s*(?:inr|rs\.?|₹)|just\s*(?:at|for)\s*(?:inr|rs\.?|₹)|only\s*(?:at\s+)?(?:inr|rs\.?|₹)|free\s*(?:gift|voucher|trial|membership|delivery)|special\s*offer|exclusive\s*(?:offer|deal)|limited\s*(?:time|period)|hurry|last\s*(?:day|chance)|valid\s*(?:till|until|upto|up\s*to)|offer\s*expires|don.?t\s*miss|miss\s*out|congratulations|congrats|you\s*have\s*won|lucky\s*(?:winner|draw)|unlock\s*now|claim\s*(?:now|your)|redeem\s*(?:now|your)|use\s*code|promo\s*code|coupon\s*code|cashback\s*offer|voucher\s*worth|discount\s*(?:of|up\s*to)|t&c\s*apply|t\s*&\s*c|terms\s*(?:and|&)\s*conditions|click\s*here|tap\s*here|download\s*(?:the\s*)?app|know\s*more|opt[\s-]?out|unsubscribe|to\s*stop\s*sms|credited\s*in\s*\d+\s*(?:min|sec|hr|hour)|get\s+.{0,24}\bcredited\b|reward\s*points?\s*(?:worth|expiring|ready))\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _softPromoPattern = RegExp(
+    r'\b(loan|offer|discount|voucher|coupon|borrow|credit\s*line|overdraft|shop\s*now|buy\s*now|book\s*now|order\s*now|recharge\s*now|explore\s*now|check\s*eligibility|exciting\s*rewards|mega\s*sale|festive\s*sale|big\s*sale|cashback\s*up\s*to|flat\s*cashback)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _urlPattern = RegExp(
+    r'(?:https?:\/\/|www\.|bit\.ly\/|tinyurl\.com\/|rb\.gy\/|cutt\.ly\/|goo\.gl\/|amzn\.to\/|t\.co\/|wa\.me\/)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _settlementContextPattern = RegExp(
+    r'(\b(?:a\/c|acct|account|card|xx+\d{3,4}|ending(?:\s*with|\s*in)?|upi|imps|neft|rtgs|pos|atm|nach|ecs|auto[\s-]?debit|si\s*debit|wallet|utr|rrn|ref(?:\s*no\.?|\s*id|\.?)|txn(?:\s*id|\s*no\.?)|avl\.?\s*bal|available\s*(?:bal|limit)|salary|payroll|dividend|fixed\s*deposit|recurring\s*deposit|term\s*deposit|\bfd\b|\brd\b|\bsip\b)\b|\*[xX\*]*\d{3,4}\b)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _strongSettlementProofPattern = RegExp(
+    r'(?:a\/c|acct|account|card)\s*(?:no\.?|number|ending(?:\s*with|\s*in)?)?\s*[xX\*]*\d{3,4}\b|\b(?:utr|rrn|ref(?:\s*no\.?|\s*id))\s*[:#\-]?\s*[A-Za-z0-9]{6,22}\b|\b(?:avl\.?\s*bal|avbl\.?\s*bal|available\s*(?:balance|limit))\b',
     caseSensitive: false,
   );
 
@@ -120,7 +144,15 @@ class SmsParser {
       return ParsedSmsResult.skipped(raw: raw, reason: 'Message too short');
     }
 
-    // 1. Exclude OTP, promo, failed, and reminder-only messages.
+    // 0. India TRAI DLT headers ending in "-P" are strictly promotional SMS.
+    if (_traiPromoSenderPattern.hasMatch(raw.sender.trim())) {
+      return ParsedSmsResult.skipped(
+        raw: raw,
+        reason: 'Promotional sender (-P)',
+      );
+    }
+
+    // 1. Exclude OTP, hard promo/loan offers, failed, and reminder-only messages.
     if (_otpOrAuthPattern.hasMatch(body) &&
         !RegExp(r'\b(debited|spent|credited|paid)\b', caseSensitive: false)
             .hasMatch(body)) {
@@ -130,18 +162,31 @@ class SmsParser {
       return ParsedSmsResult.skipped(raw: raw, reason: 'Failed or declined txn');
     }
 
+    // Always reject unambiguous marketing/loan/offer messages, even when they
+    // contain amounts or verbs like "credited" / "sent" / "paid".
+    if (_hardPromoPattern.hasMatch(body)) {
+      return ParsedSmsResult.skipped(raw: raw, reason: 'Promotional / loan offer');
+    }
+
     final hasDebit = _debitKeywordPattern.hasMatch(body);
     final hasCredit = _creditKeywordPattern.hasMatch(body);
     final isCcBillPayment = _ccBillPaymentHintPattern.hasMatch(body);
+    final hasSettlementContext = _settlementContextPattern.hasMatch(body);
+    final hasStrongProof = _strongSettlementProofPattern.hasMatch(body);
+
+    // Reject soft promo/loan messages unless they carry concrete bank settlement proof
+    // (e.g. a real Home Loan EMI debit with A/c XX1234 or Ref/UTR).
+    if (_softPromoPattern.hasMatch(body) &&
+        !(hasDebit && hasStrongProof) &&
+        !(hasCredit && hasStrongProof)) {
+      return ParsedSmsResult.skipped(raw: raw, reason: 'Promotional / loan offer');
+    }
 
     if (_reminderOnlyPattern.hasMatch(body) && !hasDebit && !hasCredit) {
       return ParsedSmsResult.skipped(
         raw: raw,
         reason: 'Bill reminder or mandate notice',
       );
-    }
-    if (_promoPattern.hasMatch(body) && !hasDebit && !hasCredit) {
-      return ParsedSmsResult.skipped(raw: raw, reason: 'Promotional offer');
     }
     if (!hasDebit && !hasCredit) {
       if (_balanceOnlyPattern.hasMatch(body)) {
@@ -150,6 +195,22 @@ class SmsParser {
       return ParsedSmsResult.skipped(
         raw: raw,
         reason: 'No debit/credit action detected',
+      );
+    }
+
+    // Reject messages with marketing URLs when they lack real settlement proof.
+    if (_urlPattern.hasMatch(body) && !hasStrongProof) {
+      return ParsedSmsResult.skipped(
+        raw: raw,
+        reason: 'Promotional link without transaction proof',
+      );
+    }
+
+    // Reject suspicious debit/credit alerts lacking any account, card, rail, ref, or balance context.
+    if (!hasSettlementContext) {
+      return ParsedSmsResult.skipped(
+        raw: raw,
+        reason: 'No account/card/UPI context (likely promo)',
       );
     }
 
