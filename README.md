@@ -78,7 +78,7 @@
 
 6. **Privacy-First Local SQLite**
    - Everything lives inside local SQLite (`paisa_pulse.db`) on your phone.
-   - One-tap **CSV** and **JSON** export/backup from Settings.
+   - One-tap **CSV** and **JSON** export, plus **Import JSON Backup** (choose `.json` file or paste JSON) from Settings.
 
 ## Download / Publish Android APK (GitHub Actions)
 

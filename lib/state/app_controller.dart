@@ -446,6 +446,13 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<BackupImportSummary> importJsonBackup(String jsonContent) async {
+    final summary = await db.importFromJson(jsonContent);
+    await _reloadFromDb();
+    notifyListeners();
+    return summary;
+  }
+
   Future<File> writeExportFile({required bool asCsv}) async {
     final dir = await getApplicationDocumentsDirectory();
     final ts = DateTime.now().millisecondsSinceEpoch;

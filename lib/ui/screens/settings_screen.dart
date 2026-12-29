@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
@@ -283,6 +284,123 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _runImport(BuildContext context, String jsonText) async {
+    try {
+      final summary = await controller.importJsonBackup(jsonText);
+      if (!context.mounted) return;
+      final skippedNote = summary.transactionsSkipped > 0
+          ? ' (${summary.transactionsSkipped} duplicate(s) skipped)'
+          : '';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Restored ${summary.transactionsImported} txn(s)$skippedNote, '
+            '${summary.accountsImported} account(s), ${summary.rulesImported} rule(s)',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Import failed: $e')),
+      );
+    }
+  }
+
+  Future<void> _importJson(BuildContext context) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text(
+                'Import JSON Backup',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                'Restores transactions, accounts, rules, and dismissed SMS. Existing duplicates are skipped safely.',
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.file_open_rounded,
+                color: AppTheme.seedEmerald,
+              ),
+              title: const Text('Choose .json File'),
+              subtitle: const Text('Pick your exported Paisa Pulse backup file'),
+              onTap: () => Navigator.pop(ctx, 'file'),
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.content_paste_rounded,
+                color: AppTheme.investmentBlue,
+              ),
+              title: const Text('Paste JSON Text'),
+              subtitle: const Text('Paste backup contents manually'),
+              onTap: () => Navigator.pop(ctx, 'paste'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+
+    if (choice == null || !context.mounted) return;
+
+    if (choice == 'file') {
+      try {
+        final files = await FilePicker.pickFiles(
+          dialogTitle: 'Select Paisa Pulse JSON backup',
+          type: FileType.any,
+        );
+        if (files.isEmpty || !context.mounted) return;
+        final content = await files.first.xFile.readAsString();
+        if (!context.mounted) return;
+        await _runImport(context, content);
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not read file: $e')),
+        );
+      }
+      return;
+    }
+
+    // Paste JSON fallback
+    final pasteCtrl = TextEditingController();
+    final pasted = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Paste JSON Backup'),
+        content: TextField(
+          controller: pasteCtrl,
+          maxLines: 8,
+          decoration: const InputDecoration(
+            hintText: '{"app":"paisa_pulse","transactions":[...]}',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, pasteCtrl.text.trim()),
+            child: const Text('Restore'),
+          ),
+        ],
+      ),
+    );
+    pasteCtrl.dispose();
+    if (pasted != null && pasted.isNotEmpty && context.mounted) {
+      await _runImport(context, pasted);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -530,6 +648,19 @@ class SettingsScreen extends StatelessWidget {
                 leading: const Icon(Icons.code_rounded),
                 title: const Text('Export JSON Backup'),
                 onTap: () => _export(context, asCsv: false),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(
+                  Icons.restore_rounded,
+                  color: AppTheme.seedEmerald,
+                ),
+                title: const Text('Import JSON Backup'),
+                subtitle: const Text(
+                  'Restore transactions, accounts & rules from a backup file',
+                  style: TextStyle(fontSize: 12),
+                ),
+                onTap: () => _importJson(context),
               ),
               const Divider(height: 1),
               ListTile(

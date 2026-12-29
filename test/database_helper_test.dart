@@ -121,4 +121,70 @@ void main() {
 
     expect(await helper.getDismissedFingerprintCount(), 0);
   });
+
+  test('round-trips JSON export/import and skips duplicate transactions', () async {
+    final helper = await openInMemoryHelper();
+    addTearDown(helper.close);
+
+    final txn = ExpenseTransaction(
+      id: 'bk-1',
+      amount: 1299,
+      isDebit: true,
+      kind: TransactionKind.expense,
+      category: ExpenseCategory.gifting,
+      merchant: 'Ferns N Petals',
+      channel: PaymentChannel.upi,
+      source: TransactionSource.smsAndroid,
+      timestamp: DateTime(2026, 12, 24, 18, 0),
+      fingerprint: 'fp_bk_1',
+      tags: const ['gifting', 'upi'],
+    );
+    final dismissed = txn.copyWith(id: 'bk-del', fingerprint: 'fp_bk_del');
+    await helper.insertBatchIgnoringDuplicates([txn, dismissed]);
+    await helper.deleteTransaction('bk-del');
+    await helper.upsertUserAccount(
+      const UserAccount(
+        id: 'a-bk',
+        label: 'ICICI Savings',
+        bankName: 'ICICI',
+        last4: '8841',
+      ),
+    );
+    await helper.upsertMerchantRule(
+      MerchantRule(
+        id: 'r-bk',
+        pattern: 'FNP',
+        matchField: RuleMatchField.merchant,
+        category: ExpenseCategory.gifting,
+        kind: TransactionKind.expense,
+        createdAt: DateTime(2026, 12, 24),
+      ),
+    );
+
+    final backupJson = await helper.exportAsJson();
+    await helper.clearAllData();
+    expect(await helper.getAllTransactions(), isEmpty);
+    expect(await helper.getDismissedFingerprintCount(), 0);
+
+    final restored = await helper.importFromJson(backupJson);
+    expect(restored.transactionsImported, 1);
+    expect(restored.transactionsSkipped, 0);
+    expect(restored.accountsImported, 1);
+    expect(restored.rulesImported, 1);
+    expect(restored.dismissedImported, 1);
+
+    final secondPass = await helper.importFromJson(backupJson);
+    expect(secondPass.transactionsImported, 0);
+    expect(secondPass.transactionsSkipped, 1);
+  });
+
+  test('rejects invalid JSON backup payload cleanly', () async {
+    final helper = await openInMemoryHelper();
+    addTearDown(helper.close);
+
+    expect(
+      () => helper.importFromJson('{"foo":"bar"}'),
+      throwsA(isA<FormatException>()),
+    );
+  });
 }

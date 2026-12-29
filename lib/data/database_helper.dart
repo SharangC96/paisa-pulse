@@ -7,6 +7,22 @@ import '../models/merchant_rule.dart';
 import '../models/transaction.dart';
 import '../models/user_account.dart';
 
+class BackupImportSummary {
+  const BackupImportSummary({
+    required this.transactionsImported,
+    required this.transactionsSkipped,
+    required this.accountsImported,
+    required this.rulesImported,
+    required this.dismissedImported,
+  });
+
+  final int transactionsImported;
+  final int transactionsSkipped;
+  final int accountsImported;
+  final int rulesImported;
+  final int dismissedImported;
+}
+
 class DatabaseHelper {
   DatabaseHelper({Database? database}) : _db = database;
 
@@ -294,14 +310,125 @@ class DatabaseHelper {
     final txns = await getAllTransactions();
     final accounts = await getUserAccounts();
     final rules = await getMerchantRules();
+    final db = await database;
+    final dismissedRows = await db.query('dismissed_fingerprints');
     return const JsonEncoder.withIndent('  ').convert({
       'exported_at': DateTime.now().toIso8601String(),
       'app': 'paisa_pulse',
-      'version': 1,
+      'version': 2,
       'transactions': txns.map((t) => t.toMap()).toList(),
       'user_accounts': accounts.map((a) => a.toMap()).toList(),
       'merchant_rules': rules.map((r) => r.toMap()).toList(),
+      'dismissed_fingerprints': dismissedRows,
     });
+  }
+
+  /// Restores a Paisa Pulse JSON backup into SQLite without duplicating
+  /// transactions that already exist by ID or SMS fingerprint.
+  Future<BackupImportSummary> importFromJson(String jsonContent) async {
+    final decoded = jsonDecode(jsonContent);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Backup file must be a JSON object.');
+    }
+
+    final rawTxns = decoded['transactions'];
+    final rawAccounts = decoded['user_accounts'];
+    final rawRules = decoded['merchant_rules'];
+    final rawDismissed = decoded['dismissed_fingerprints'];
+
+    if (rawTxns == null &&
+        rawAccounts == null &&
+        rawRules == null &&
+        rawDismissed == null) {
+      throw const FormatException(
+        'Not a valid Paisa Pulse backup (missing transactions/accounts/rules).',
+      );
+    }
+
+    var txnsImported = 0;
+    var txnsSkipped = 0;
+    var accountsImported = 0;
+    var rulesImported = 0;
+    var dismissedImported = 0;
+
+    final db = await database;
+    await db.transaction((txnDb) async {
+      if (rawAccounts is List) {
+        for (final item in rawAccounts) {
+          if (item is Map) {
+            final acct = UserAccount.fromMap(Map<String, Object?>.from(item));
+            await txnDb.insert(
+              'user_accounts',
+              acct.toMap(),
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+            accountsImported++;
+          }
+        }
+      }
+
+      if (rawRules is List) {
+        for (final item in rawRules) {
+          if (item is Map) {
+            final rule = MerchantRule.fromMap(Map<String, Object?>.from(item));
+            await txnDb.insert(
+              'merchant_rules',
+              rule.toMap(),
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+            rulesImported++;
+          }
+        }
+      }
+
+      if (rawDismissed is List) {
+        for (final item in rawDismissed) {
+          String? fp;
+          int ts = DateTime.now().millisecondsSinceEpoch;
+          if (item is String && item.isNotEmpty) {
+            fp = item;
+          } else if (item is Map) {
+            fp = item['fingerprint'] as String?;
+            ts = (item['dismissed_at'] as num?)?.toInt() ?? ts;
+          }
+          if (fp != null && fp.isNotEmpty) {
+            final rowId = await txnDb.insert(
+              'dismissed_fingerprints',
+              {'fingerprint': fp, 'dismissed_at': ts},
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+            if (rowId > 0) dismissedImported++;
+          }
+        }
+      }
+
+      if (rawTxns is List) {
+        for (final item in rawTxns) {
+          if (item is Map) {
+            final txn =
+                ExpenseTransaction.fromMap(Map<String, Object?>.from(item));
+            final rowId = await txnDb.insert(
+              'transactions',
+              txn.toMap(),
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            );
+            if (rowId > 0) {
+              txnsImported++;
+            } else {
+              txnsSkipped++;
+            }
+          }
+        }
+      }
+    });
+
+    return BackupImportSummary(
+      transactionsImported: txnsImported,
+      transactionsSkipped: txnsSkipped,
+      accountsImported: accountsImported,
+      rulesImported: rulesImported,
+      dismissedImported: dismissedImported,
+    );
   }
 
   Future<String> exportAsCsv() async {
